@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriGuru - Enhanced Crop Recommendation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #11d411;
+            --secondary-color: #f0f4f0;
+            --text-primary: #111811;
+            --text-secondary: #618961;
+        }
+        
+        .material-symbols-outlined {
+            font-size: 36px;
+            color: #16A34A;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from {opacity: 0; transform: translateY(-20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            padding: 10px 20px;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .crop-card {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #16A34A;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tab-button {
+            padding: 10px 20px;
+            border: none;
+            background: #f1f1f1;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab-button.active {
+            background: #16A34A;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+  <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-gray-200 px-10 py-3 bg-white">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-green-700">
+<span class="material-symbols-outlined text-4xl text-primary-600">grass</span>
+<h2 class="text-gray-900 text-xl font-bold tracking-tight">AgriGuru</h2>
+</div>
+<div class="flex items-center gap-6 text-sm font-medium text-gray-600">
+<nav class="flex items-center gap-6">
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('prices') }}">Market Prices</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('weather') }}">Weather</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('croprecommendation') }}">Crop Recommendation</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('home') }}">Disease Detection</a>
+</nav>
+</div>
+</div>
+<div class="flex flex-1 justify-end items-center gap-4">
+<div class="flex items-center gap-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+<a href="{{ url_for('profile') }}">
+  <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 cursor-pointer"
+       style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDva2HSBUhw0Y78sjS_yJvEcFow5_6V2PazU5K6nRksOxN3ume-dI-e_xfkfwhhPE61fMS7cdwzzSixC-udG3Rh4Nc76kjRzt1JtQYlQcPT5DO2X4aXyQKY_w6cXDIoXai_lQjEL7O1bgAm78I7RuSRPQ6nCO6ueBRcoRZzm732ms94oZ4ckHJmrkdQwUHOXtTy2YeuSmg5DAtl78DlLaB0rTuZugfuRAqrfimr7xsYlLqatpOmGAmYVDQjE7rLv2yvLOfyGkt5dSw");'>
+  </div>
+</a>
+</header>
+    <div class="relative flex size-full min-h-screen flex-col bg-white overflow-x-hidden" style='font-family: "Public Sans", "Noto Sans", sans-serif;'>
+      
+
+        <main class="flex-1 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Title -->
+                    <div class="text-center mb-10">
+                        <h1 class="text-4xl font-bold text-gray-900 sm:text-5xl">Advanced Crop Recommendations</h1>
+                        <p class="mt-4 text-lg text-gray-600">Get personalized crop suggestions based on your location, soil type, and climate conditions.</p>
+                    </div>
+
+                    <!-- Form -->
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
+                            <!-- Location Dropdown -->
+                            <label class="flex flex-col gap-2">
+                                <p class="text-gray-700 font-medium">Location</p>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">location_on</span>
+                                    <select id="state" class="form-select w-full rounded-lg border-gray-300 bg-white py-3 pl-10 pr-10 text-gray-800 focus:border-green-500 focus:ring-green-500">
+                                        <option disabled selected value="">Select State</option>
+                                        <option value="punjab">Punjab</option>
+                                        <option value="tamilnadu">Tamil Nadu</option>
+                                        <option value="maharashtra">Maharashtra</option>
+                                        <option value="rajasthan">Rajasthan</option>
+                                        <option value="bihar">Bihar</option>
+                                        <option value="andhra">Andhra Pradesh</option>
+                                        <option value="karnataka">Karnataka</option>
+                                    </select>
+                                </div>
+                            </label>
+
+                            <!-- Soil Dropdown -->
+                            <label class="flex flex-col gap-2">
+                                <p class="text-gray-700 font-medium">Soil Type</p>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">grass</span>
+                                    <select id="soil" class="form-select w-full rounded-lg border-gray-300 bg-white py-3 pl-10 pr-10 text-gray-800 focus:border-green-500 focus:ring-green-500">
+                                        <option disabled selected value="">Select soil type</option>
+                                        <option value="sandy">Sandy</option>
+                                        <option value="clay">Clay</option>
+                                        <option value="loam">Loam</option>
+                                        <option value="silt">Silt</option>
+                                        <option value="clay_loam">Clay Loam</option>
+                                        <option value="sandy_loam">Sandy Loam</option>
+                                    </select>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                            <!-- Rainfall Input -->
+                            <label class="flex flex-col gap-2">
+                                <p class="text-gray-700 font-medium">Annual Rainfall (mm)</p>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">water_drop</span>
+                                    <input type="number" id="rainfall" class="w-full rounded-lg border-gray-300 bg-white py-3 pl-10 pr-4 text-gray-800 focus:border-green-500 focus:ring-green-500" placeholder="e.g., 1200">
+                                </div>
+                            </label>
+                            
+                            <!-- Season Dropdown -->
+                            <label class="flex flex-col gap-2">
+                                <p class="text-gray-700 font-medium">Growing Season</p>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">calendar_month</span>
+                                    <select id="season" class="form-select w-full rounded-lg border-gray-300 bg-white py-3 pl-10 pr-10 text-gray-800 focus:border-green-500 focus:ring-green-500">
+                                        <option value="kharif">Kharif (June-October)</option>
+                                        <option value="rabi">Rabi (October-March)</option>
+                                        <option value="zaid">Zaid (March-June)</option>
+                                        <option value="any" selected>Any Season</option>
+                                    </select>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="mt-8 flex justify-center">
+                            <button onclick="recommendCrops()" class="flex items-center gap-2 rounded-full h-12 px-8 bg-green-600 text-white font-bold shadow-md hover:bg-green-700 transition">
+                                <span>Get Recommendations</span>
+                                <span class="material-symbols-outlined">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Indicator -->
+                    <div id="loading" class="loading">
+                        <div class="spinner"></div>
+                        <p class="mt-4 text-gray-600">Analyzing soil and climate data...</p>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div id="recommendations" class="mt-12">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Recommended Crops</h2>
+                        <div id="cropCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Crop Detail Modal -->
+    <div id="cropModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalContent" class="p-6">
+                <!-- Content will be loaded here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced crop database with more detailed information
+        const cropDatabase = {
+            crops: {
+                wheat: {
+                    name: "Wheat",
+                    scientificName: "Triticum aestivum",
+                    img: "https://img.freepik.com/premium-photo/wheat-field-ears-golden-wheat-closeup-harvest-concept_303714-1252.jpg",
+                    suitableStates: ["punjab", "haryana", "uttar pradesh", "madhya pradesh", "rajasthan", "bihar"],
+                    suitableSoil: ["loam", "clay_loam", "silt"],
+                    suitableRainfall: { min: 500, max: 1000 },
+                    season: "rabi",
+                    growthDuration: "120-140 days",
+                    description: "Wheat is one of the most important staple crops globally. It's a Rabi season crop that requires cool weather during growth and warm weather during ripening.",
+                    cultivation: {
+                        sowingTime: "Late October to Early December",
+                        harvestingTime: "March to April",
+                        seedRate: "100-125 kg per hectare",
+                        spacing: "20-22.5 cm between rows"
+                    },
+                    inputs: {
+                        fertilizers: "120:60:40 kg NPK per hectare + 25 kg Zinc sulphate",
+                        irrigation: "4-6 irrigations at critical growth stages",
+                        pesticides: "Need-based application for aphids, termites, and rust diseases"
+                    },
+                    yield: "45-50 quintals per hectare",
+                    market: {
+                        priceRange: "₹1900-2200 per quintal",
+                        demand: "Consistently high",
+                        storage: "Can be stored for 6-8 months in proper conditions"
+                    }
+                },
+                rice: {
+                    name: "Rice",
+                    scientificName: "Oryza sativa",
+                    img: "https://wallpaperaccess.com/full/1463517.jpg",
+                    suitableStates: ["west bengal", "punjab", "uttar pradesh", "andhra pradesh", "tamilnadu", "bihar"],
+                    suitableSoil: ["clay", "clay_loam", "silt"],
+                    suitableRainfall: { min: 1000, max: 2000 },
+                    season: "kharif",
+                    growthDuration: "90-150 days depending on variety",
+                    description: "Rice is the staple food for more than half of the world's population. It requires high temperatures and humidity for optimal growth.",
+                    cultivation: {
+                        sowingTime: "June-July for Kharif, November-December for Rabi in some regions",
+                        harvestingTime: "October-November for Kharif",
+                        seedRate: "20-25 kg per hectare for transplanted crop",
+                        spacing: "20x10 cm for transplanted rice"
+                    },
+                    inputs: {
+                        fertilizers: "100:50:50 kg NPK per hectare",
+                        irrigation: "Continuous standing water for most varieties",
+                        pesticides: "Control for stem borer, leaf folder, and bacterial blight"
+                    },
+                    yield: "60-70 quintals per hectare for high-yielding varieties",
+                    market: {
+                        priceRange: "₹1800-2500 per quintal depending on variety",
+                        demand: "Very high",
+                        storage: "6-12 months with proper drying and storage"
+                    }
+                },
+                maize: {
+                    name: "Maize",
+                    scientificName: "Zea mays",
+                    img: "https://img.freepik.com/premium-photo/secluded-maize-crop_895561-9399.jpg",
+                    suitableStates: ["karnataka", "andhra pradesh", "tamilnadu", "maharashtra", "bihar", "rajasthan"],
+                    suitableSoil: ["sandy_loam", "loam", "silt"],
+                    suitableRainfall: { min: 600, max: 1000 },
+                    season: "kharif",
+                    growthDuration: "90-100 days",
+                    description: "Maize is a versatile crop used as food, feed, and industrial raw material. It's the third most important food crop in India after rice and wheat.",
+                    cultivation: {
+                        sowingTime: "June-July for Kharif, January-February for Rabi in some regions",
+                        harvestingTime: "September-October for Kharif crop",
+                        seedRate: "20-25 kg per hectare",
+                        spacing: "60x20 cm"
+                    },
+                    inputs: {
+                        fertilizers: "120:60:40 kg NPK per hectare",
+                        irrigation: "Critical stages: knee-high, flowering, and grain filling",
+                        pesticides: "Control for stem borer, armyworm, and maydis leaf blight"
+                    },
+                    yield: "25-30 quintals per hectare",
+                    market: {
+                        priceRange: "₹1700-2200 per quintal",
+                        demand: "Growing due to poultry and starch industry",
+                        storage: "Must be dried to 12-13% moisture for storage"
+                    }
+                },
+                cotton: {
+                    name: "Cotton",
+                    scientificName: "Gossypium spp.",
+                    img: "http://4.bp.blogspot.com/-w6sq-Ju9Bdg/T31SwyInNEI/AAAAAAAAAK0/IeWreUAXE3I/s1600/Cotton-Ball1.jpg",
+                    suitableStates: ["maharashtra", "gujarat", "andhra pradesh", "telangana", "punjab", "rajasthan"],
+                    suitableSoil: ["black cotton", "clay_loam", "sandy_loam"],
+                    suitableRainfall: { min: 500, max: 800 },
+                    season: "kharif",
+                    growthDuration: "150-180 days",
+                    description: "Cotton is an important fiber crop and cash crop. India is one of the largest producers of cotton in the world.",
+                    cultivation: {
+                        sowingTime: "April-May in North India, June-July in South India",
+                        harvestingTime: "October-December",
+                        seedRate: "1.5-2 kg per hectare for hybrid varieties",
+                        spacing: "90x60 cm or 120x45 cm depending on variety"
+                    },
+                    inputs: {
+                        fertilizers: "80:40:40 kg NPK per hectare",
+                        irrigation: "6-8 irrigations at critical stages",
+                        pesticides: "IPM approach for bollworms, whitefly, and sucking pests"
+                    },
+                    yield: "15-20 quintals of seed cotton per hectare (varies widely)",
+                    market: {
+                        priceRange: "₹6000-8000 per quintal of kapas",
+                        demand: "Strong domestic and international demand",
+                        storage: "Ginned cotton can be stored for long periods"
+                    }
+                },
+                sugarcane: {
+                    name: "Sugarcane",
+                    scientificName: "Saccharum officinarum",
+                    img: "https://www.saveur.com/uploads/2022/03/05/sugarcane-linda-xiao.jpg?auto=webp&width=2000&height=1333",
+                    suitableStates: ["maharashtra", "uttar pradesh", "karnataka", "tamilnadu", "andhra pradesh", "bihar"],
+                    suitableSoil: ["heavy clay", "clay_loam", "sandy_loam"],
+                    suitableRainfall: { min: 1200, max: 2000 },
+                    season: "any",
+                    growthDuration: "12-18 months",
+                    description: "Sugarcane is an important cash crop for sugar production. It's a long-duration crop that requires substantial water and nutrients.",
+                    cultivation: {
+                        sowingTime: "September-October for autumn planting, February-March for spring planting",
+                        harvestingTime: "December-March after 12-18 months",
+                        seedRate: "25000-30000 setts (3-bud setts) per hectare",
+                        spacing: "90 cm between rows"
+                    },
+                    inputs: {
+                        fertilizers: "250:115:115 kg NPK per hectare + organic manures",
+                        irrigation: "Regular irrigation with 15-20 day intervals in winter, 7-10 days in summer",
+                        pesticides: "Control for early shoot borer, termites, and grassy shoot disease"
+                    },
+                    yield: "700-1000 quintals per hectare",
+                    market: {
+                        priceRange: "₹320-380 per quintal linked to sugar recovery",
+                        demand: "Stable with domestic consumption and export potential",
+                        storage: "Best processed immediately after harvest"
+                    }
+                },
+                groundnut: {
+                    name: "Groundnut",
+                    scientificName: "Arachis hypogaea",
+                    img: "https://img.freepik.com/premium-photo/fresh-groundnuts-isolated-white-background_787273-25501.jpg?w=2000",
+                    suitableStates: ["gujarat", "andhra pradesh", "tamilnadu", "karnataka", "maharashtra", "rajasthan"],
+                    suitableSoil: ["sandy_loam", "loam", "sandy"],
+                    suitableRainfall: { min: 500, max: 1000 },
+                    season: "kharif",
+                    growthDuration: "105-120 days",
+                    description: "Groundnut is an important oilseed and food crop. It's a legume that improves soil fertility through nitrogen fixation.",
+                    cultivation: {
+                        sowingTime: "June-July for Kharif, January-February for Rabi in some regions",
+                        harvestingTime: "September-October for Kharif crop",
+                        seedRate: "100-120 kg kernels per hectare",
+                        spacing: "30x10 cm"
+                    },
+                    inputs: {
+                        fertilizers: "20:60:40 kg NPK per hectare + gypsum @ 400 kg/acre at flowering",
+                        irrigation: "Light and frequent irrigations, critical at flowering and pod development",
+                        pesticides: "Control for leaf miner, aphids, and leaf spot diseases"
+                    },
+                    yield: "20-25 quintals per hectare (pod yield)",
+                    market: {
+                        priceRange: "₹5000-7000 per quintal",
+                        demand: "Good for oil and direct consumption",
+                        storage: "Must be dried to 8% moisture and stored in cool, dry conditions"
+                    }
+                }
+            },
+            
+            // Function to get recommendations based on multiple parameters
+            getRecommendations: function(state, soilType, rainfall, season) {
+                const recommendations = [];
+                
+                for (const cropKey in this.crops) {
+                    const crop = this.crops[cropKey];
+                    
+                    // Check if crop is suitable for the selected state
+                    const isSuitableState = crop.suitableStates.includes(state);
+                    
+                    // Check if crop is suitable for the soil type
+                    const isSuitableSoil = crop.suitableSoil.includes(soilType);
+                    
+                    // Check if rainfall is within suitable range
+                    const isSuitableRainfall = rainfall >= crop.suitableRainfall.min && 
+                                              rainfall <= crop.suitableRainfall.max;
+                    
+                    // Check if season matches (or if crop can grow in any season)
+                    const isSuitableSeason = season === "any" || crop.season === season;
+                    
+                    // Calculate suitability score (0-100)
+                    let score = 0;
+                    if (isSuitableState) score += 30;
+                    if (isSuitableSoil) score += 25;
+                    if (isSuitableRainfall) score += 25;
+                    if (isSuitableSeason) score += 20;
+                    
+                    if (score > 50) {
+                        recommendations.push({
+                            crop: crop,
+                            score: score
+                        });
+                    }
+                }
+                
+                // Sort by score (descending)
+                recommendations.sort((a, b) => b.score - a.score);
+                
+                return recommendations;
+            }
+        };
+
+        // Get the modal
+        const modal = document.getElementById("cropModal");
+        const span = document.getElementsByClassName("close")[0];
+        const loading = document.getElementById("loading");
+
+        // When the user clicks on <span> (x), close the modal
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        // When the user clicks anywhere outside of the modal, close it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // Function to show crop details in modal
+        function showCropDetails(crop) {
+            const modalContent = document.getElementById("modalContent");
+            
+            modalContent.innerHTML = `
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">${crop.name} (${crop.scientificName})</h2>
+                    <p class="text-gray-600">${crop.description}</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="h-64 bg-cover bg-center rounded-lg" style="background-image: url('${crop.img}')"></div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-3">Crop Overview</h3>
+                        
+                        <div class="bg-green-50 p-4 rounded-lg mb-4">
+                            <h4 class="font-semibold text-green-800 mb-2">Quick Facts</h4>
+                            <p class="text-sm text-green-700"><span class="font-medium">Growing Season:</span> ${crop.season}</p>
+                            <p class="text-sm text-green-700"><span class="font-medium">Growth Duration:</span> ${crop.growthDuration}</p>
+                            <p class="text-sm text-green-700"><span class="font-medium">Ideal Rainfall:</span> ${crop.suitableRainfall.min}-${crop.suitableRainfall.max} mm</p>
+                            <p class="text-sm text-green-700"><span class="font-medium">Suitable Soil:</span> ${crop.suitableSoil.join(", ")}</p>
+                        </div>
+                        
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-blue-800 mb-2">Expected Yield & Market</h4>
+                            <p class="text-sm text-blue-700"><span class="font-medium">Yield:</span> ${crop.yield}</p>
+                            <p class="text-sm text-blue-700"><span class="font-medium">Price Range:</span> ${crop.market.priceRange}</p>
+                            <p class="text-sm text-blue-700"><span class="font-medium">Demand:</span> ${crop.market.demand}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tabs flex border-b mb-4">
+                    <button class="tab-button active" onclick="openTab(event, 'cultivation')">Cultivation</button>
+                    <button class="tab-button" onclick="openTab(event, 'inputs')">Input Requirements</button>
+                    <button class="tab-button" onclick="openTab(event, 'economics')">Economics</button>
+                </div>
+                
+                <div id="cultivation" class="tab-content active">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Cultivation Practices</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="font-medium text-gray-700">Sowing Time</p>
+                            <p class="text-gray-600">${crop.cultivation.sowingTime}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Harvesting Time</p>
+                            <p class="text-gray-600">${crop.cultivation.harvestingTime}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Seed Rate</p>
+                            <p class="text-gray-600">${crop.cultivation.seedRate}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Spacing</p>
+                            <p class="text-gray-600">${crop.cultivation.spacing}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="inputs" class="tab-content">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Input Requirements</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="font-medium text-gray-700">Fertilizers</p>
+                            <p class="text-gray-600">${crop.inputs.fertilizers}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Irrigation</p>
+                            <p class="text-gray-600">${crop.inputs.irrigation}</p>
+                        </div>
+                        <div class="md:col-span-2">
+                            <p class="font-medium text-gray-700">Pest Management</p>
+                            <p class="text-gray-600">${crop.inputs.pesticides}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="economics" class="tab-content">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Economic Analysis</h3>
+                    <div class="bg-yellow-50 p-4 rounded-lg mb-4">
+                        <p class="text-sm text-yellow-800"><span class="font-medium">Note:</span> These figures are estimates. Actual results may vary based on farming practices, weather conditions, and market fluctuations.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="font-medium text-gray-700">Expected Yield</p>
+                            <p class="text-gray-600">${crop.yield}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Market Price</p>
+                            <p class="text-gray-600">${crop.market.priceRange}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Storage Recommendations</p>
+                            <p class="text-gray-600">${crop.market.storage}</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-700">Market Demand</p>
+                            <p class="text-gray-600">${crop.market.demand}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center mt-6">
+                    <button class="flex items-center gap-2 rounded-full h-12 px-8 bg-green-600 text-white font-bold shadow-md hover:bg-green-700 transition">
+                        <span>Save This Recommendation</span>
+                        <span class="material-symbols-outlined">bookmark</span>
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = "block";
+        }
+        
+        // Tab functionality
+        function openTab(evt, tabName) {
+            const tabcontent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            
+            const tabbuttons = document.getElementsByClassName("tab-button");
+            for (let i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Recommend crops
+        function recommendCrops() {
+            const state = document.getElementById("state").value;
+            const soil = document.getElementById("soil").value;
+            const rainfallInput = document.getElementById("rainfall").value;
+            const season = document.getElementById("season").value;
+            const container = document.getElementById("cropCards");
+            
+            // Validate inputs
+            if (!state || !soil) {
+                container.innerHTML = "<p class='text-center text-red-600 font-semibold'>⚠ Please select both state and soil type.</p>";
+                return;
+            }
+            
+            // Use default rainfall if not provided
+            const rainfall = rainfallInput ? parseInt(rainfallInput) : 1000;
+            
+            // Show loading indicator
+            loading.style.display = "block";
+            container.innerHTML = "";
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                const recommendations = cropDatabase.getRecommendations(state, soil, rainfall, season);
+                
+                // Hide loading indicator
+                loading.style.display = "none";
+                
+                if (recommendations.length === 0) {
+                    container.innerHTML = <p class="text-center text-orange-600 font-semibold">❌ No suitable crops found for your selection. Try different parameters.</p>;
+                    return;
+                }
+                
+                recommendations.forEach(rec => {
+                    const crop = rec.crop;
+                    const cropElement = document.createElement("div");
+                    cropElement.className = "crop-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl border border-gray-200 transition";
+                    cropElement.innerHTML = `
+                        <div class="h-40 bg-cover bg-center" style="background-image: url('${crop.img}')"></div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start">
+                                <h3 class="text-xl font-bold text-gray-800">${crop.name}</h3>
+                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">${rec.score}% match</span>
+                            </div>
+                            <p class="text-gray-600 mt-2 text-sm">${crop.scientificName}</p>
+                            <div class="mt-4 flex items-center text-sm text-gray-500">
+                                <span class="material-symbols-outlined mr-1" style="font-size: 16px;">event</span>
+                                ${crop.growthDuration}
+                            </div>
+                            <div class="mt-2 flex items-center text-sm text-gray-500">
+                                <span class="material-symbols-outlined mr-1" style="font-size: 16px;">water_drop</span>
+                                Ideal rainfall: ${crop.suitableRainfall.min}-${crop.suitableRainfall.max}mm
+                            </div>
+                            <button class="mt-4 text-green-600 font-medium flex items-center">
+                                View details
+                                <span class="material-symbols-outlined ml-1" style="font-size: 18px;">chevron_right</span>
+                            </button>
+                        </div>
+                    `;
+                    
+                    cropElement.addEventListener('click', () => {
+                        showCropDetails(crop);
+                    });
+                    
+                    container.appendChild(cropElement);
+                });
+            }, 1500); // Simulate 1.5 second API delay
+        }
+    </script>
+</body>
+</html>

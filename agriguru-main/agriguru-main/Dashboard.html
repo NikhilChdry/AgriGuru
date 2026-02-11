@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<title>AgriMitra - Smart Farming Assistant</title>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<meta charset="utf-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<style type="text/tailwindcss">
+      :root {
+        --primary-50: #eef7ff;
+        --primary-100: #d9ecff;
+        --primary-200: #bce0ff;
+        --primary-300: #8ed0ff;
+        --primary-400: #5cb8ff;
+        --primary-500: #3b9eff;
+        --primary-600: #258aff;
+        --primary-700: #137fec;
+        --primary-800: #1168c4;
+        --primary-900: #14559b;
+        --primary-950: #0d345f;
+        --secondary-50: #f0fdf4;
+        --secondary-100: #dcfce7;
+        --secondary-200: #bbf7d0;
+        --secondary-300: #86efac;
+        --secondary-400: #4ade80;
+        --secondary-500: #22c55e;
+        --secondary-600: #16a34a;
+        --secondary-700: #15803d;
+        --secondary-800: #166534;
+        --secondary-900: #14532d;
+        --secondary-950: #052e16;
+      }
+      @keyframes zoom-in-out {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+      @keyframes slide-up-down {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes pulse-light {
+        0%, 100% { box-shadow: 0 0 15px rgba(34, 197, 94, 0.3); }
+        50% { box-shadow: 0 0 25px rgba(34, 197, 94, 0.6); }
+      }
+      @keyframes rotate-slow {
+        
+      }
+      .animate-zoom {
+        animation: zoom-in-out 4s ease-in-out infinite;
+      }
+      .animate-slide {
+         animation: slide-up-down 3s ease-in-out infinite;
+      }
+      .animate-pulse-light {
+        animation: pulse-light 3s ease-in-out infinite;
+      }
+      .animate-rotate-slow {
+        animation: rotate-slow 20s linear infinite;
+      }
+
+      .material-symbols-outlined {
+        font-size: 36px; /* makes it bigger */
+        color: #16A34A;   /* changes color */
+      }
+      
+      /* Chatbot styles */
+      .chat-container {
+        font-family: 'Courier New', monospace;
+        background-color: #000000;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+      }
+      
+      .chat-header {
+        background-color: #001100;
+        border-bottom: 1px solid #00ff00;
+      }
+      
+      .chat-messages {
+        background-color: #000000;
+        scrollbar-color: #00ff00 #001100;
+      }
+      
+      .chat-messages::-webkit-scrollbar {
+        width: 8px;
+      }
+      
+      .chat-messages::-webkit-scrollbar-track {
+        background: #001100;
+      }
+      
+      .chat-messages::-webkit-scrollbar-thumb {
+        background-color: #00ff00;
+        border-radius: 4px;
+      }
+      
+      .user-message {
+        color: #00ffff;
+      }
+      
+      .bot-message {
+        color: #00ff00;
+      }
+      
+      .system-message {
+        color: #ff6600;
+      }
+      
+      .typing-indicator {
+        color: #00aa00;
+      }
+      
+      .chat-input {
+        background-color: #001100;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+      }
+      
+      .chat-input:focus {
+        outline: none;
+        box-shadow: 0 0 5px #00ff00;
+      }
+      
+      .chat-btn {
+        background-color: #003300;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+      }
+      
+      .chat-btn:hover {
+        background-color: #004400;
+      }
+      
+      .suggestion-chip {
+        background-color: #002200;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+      }
+      
+      .suggestion-chip:hover {
+        background-color: #003300;
+      }
+      
+      /* Voice button styles */
+      .voice-btn {
+        background-color: #003300;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+        margin-right: 5px;
+      }
+      
+      .voice-btn:hover {
+        background-color: #004400;
+      }
+      
+      .voice-btn.listening {
+        animation: pulse-light 1s infinite;
+        background-color: #990000;
+        color: #ffffff;
+      }
+      
+      .voice-status {
+        font-size: 12px;
+        color: #00aa00;
+        margin-top: 5px;
+      }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800" style='font-family: Inter, "Noto Sans", sans-serif;'>
+<div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-10 py-4 shadow-sm bg-white">
+<div class="flex items-center gap-10">
+<div class="flex items-center gap-3 text-secondary-700">
+<span class="material-symbols-outlined text-4xl">grass</span>
+<h1 class="text-2xl font-bold">AgriMitra</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8 text-gray-600 font-medium">
+<a class="text-[var(--text-primary)] text-base font-medium leading-normal hover:text-[var(--primary-color)] transition-colors" href="Homepage.html">Home</a>
+<a class="hover:text-secondary-700 transition-colors" href="#">Services</a>
+<a class="hover:text-secondary-700 transition-colors" href="#">About Us</a>
+<a class="hover:text-secondary-700 transition-colors" href="#">Contact</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+<input class="form-input w-full rounded-full border-gray-300 bg-gray-100 pl-10 pr-4 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-secondary-500 focus:border-transparent transition-colors" placeholder="Search..." type="search"/>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+<a href="Profile.html">
+  <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 cursor-pointer"
+       style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDva2HSBUhw0Y78sjS_yJvEcFow5_6V2PazU5K6nRksOxN3ume-dI-e_xfkfwhhPE61fMS7cdwzzSixC-udG3Rh4Nc76kjRzt1JtQYlQcPT5DO2X4aXyQKY_w6cXDIoXai_lQjEL7O1bgAm78I7RuSRPQ6nCO6ueBRcoRZzm732ms94oZ4ckHJmrkdQwUHOXtTy2YeuSmg5DAtl78DlLaB0rTuZugfuRAqrfimr7xsYlLqatpOmGAmYVDQjE7rLv2yvLOfyGkt5dSw");'>
+  </div>
+</a>
+</header>
+<main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-7xl mx-auto">
+<div class="mb-8">
+<h1 class="text-4xl font-bold text-gray-800">Welcome to AgriMitra</h1>
+<p class="text-lg text-gray-500 mt-2">Your all-in-one solution for smart farming.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<a class="group block rounded-xl border border-gray-200 bg-white p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="index.html">
+<div class="flex flex-col h-full">
+<div class="relative mb-4">
+<img alt="Stylized illustration of a plant with a magnifying glass over a leaf, indicating disease detection" class="w-full h-40 object-cover rounded-lg group-hover:scale-105 transition-transform duration-300 animate-zoom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4mYqOD1XUYo_yPl4kUg_XMiNLPHFLdIRhH1gaGxgDu886YSG3ZiTzbEKkXOmRHvOM0v45lo3JSia3WxZ2yYcL9ZmNcg-ZtkmSROa8n1clLPT0MKqChRka5COpuaiMgKVY7Qxu1TZdH-1ah03w_I9yCIj_q1UVDcXRE5O_FICjuT1_ZbMF7h7g9h0DtzDPlHubs2wGLlHCrDsV3TFEVpxIgeJ_tFACt9XysZ7Tn_hvMnzIabbwPbt-myIAHXvJxsaDhlYpFJdhvnA"/>
+<div class="absolute inset-0 bg-black bg-opacity-10 rounded-lg"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-2 text-white bg-secondary-600 px-3 py-1 rounded-full text-sm font-semibold">
+<span class="material-symbols-outlined text-base">bug_report</span>
+<span>Disease Detection</span>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-gray-800">Identify Crop Diseases</h3>
+<p class="text-sm text-gray-500 mt-1 flex-grow">Use image analysis to detect diseases early.</p>
+<span class="mt-4 text-sm font-medium text-secondary-600 group-hover:text-secondary-700 flex items-center gap-1">
+                    Analyze Now <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">arrow_forward</span>
+</span>
+</div>
+</a>
+<a class="group block rounded-xl border border-gray-200 bg-white p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="Prices.html">
+<div class="flex flex-col h-full">
+<div class="relative mb-4">
+<img alt="Animated graphic of a market stall with price tags and graphs" class="w-full h-40 object-cover rounded-lg group-hover:scale-105 transition-transform duration-300 animate-zoom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMlL6YOnB9JLBY6sZuDWXgw9BA47jLuh_lziM25zOrsGjrK70D5id1ezpgPK2FCdHsbIo4h-NYKN6WwT_e4bEs5YP5ypaEqZxTHWVFv1P_bEfAXV2T1v7CAa9hdR_x1nOoD_h1gFlypmU9IYTesEb2SvwULszEhUC9mM59t72Wi-Ut_OMYn8qfM20nObyOtJAC-zfGkaF_xc3RFWrbAX3fPMARnzisjhW1_NmA02OI559GDiFOPh1h8Gpu64225NSaOdO00Y_IBYc"/>
+<div class="absolute bottom-2 left-2 flex items-center gap-2 text-white bg-secondary-600 px-3 py-1 rounded-full text-sm font-semibold">
+<span class="material-symbols-outlined text-base">monitoring</span>
+<span>Market Prices</span>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-gray-800">Check Market Prices</h3>
+<p class="text-sm text-gray-500 mt-1 flex-grow">Get the latest mandi prices for your crops.</p>
+<span class="mt-4 text-sm font-medium text-secondary-600 group-hover:text-secondary-700 flex items-center gap-1">
+                    View Prices <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">arrow_forward</span>
+</span>
+</div>
+</a>
+<a class="group block rounded-xl border border-gray-200 bg-white p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="weather.html">
+<div class="flex flex-col h-full">
+<div class="relative mb-4">
+<img alt="Stylized illustration of weather icons like sun, clouds, and rain" class="w-full h-40 object-cover rounded-lg group-hover:scale-105 transition-transform duration-300 animate-zoom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsfQrPxYiXpbvgkA0XYiL_nKFzl6ag0CJXvQZOmxNkn8Kd-z1PWLZ6pvAEkl02oegdFK96bX2aww-WsYcVXMNlVEjtVtb2Y0uhQt3kpY8wrsGpd0HpqVYg2XtejgLlGonoXHvklZMgDcbulwkBqAQCMqq9tKcXnGLHjRyPE6WRywjbH3RXo8SztA_YODzNtHYaDh82HoXNt5XBblrqmtJNHvJ-xHle2PHXhW7YLNRbqQJjZLd1fmevHOF-_iI77OIllz1O2hjIiJY"/>
+<div class="absolute bottom-2 left-2 flex items-center gap-2 text-white bg-secondary-600 px-3 py-1 rounded-full text-sm font-semibold">
+<span class="material-symbols-outlined text-base">cloudy</span>
+<span>Weather Info</span>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-gray-800">Get Weather Updates</h3>
+<p class="text-sm text-gray-500 mt-1 flex-grow">Access real-time weather and alerts.</p>
+<span class="mt-4 text-sm font-medium text-secondary-600 group-hover:text-secondary-700 flex items-center gap-1">
+                    Check Forecast <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">arrow_forward</span>
+</span>
+</div>
+</a>
+<a class="group block rounded-xl border border-gray-200 bg-white p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="Croprecommendation.html">
+<div class="flex flex-col h-full">
+<div class="relative mb-4">
+<img alt="Vibrant illustration of different crops with a recommendation icon" class="w-full h-40 object-cover rounded-lg group-hover:scale-105 transition-transform duration-300 animate-zoom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrLp_nIjxiJtb-0SeerNSDAy3bTVpAtyr7ukF_Vz_MHM_G1TNzaSiDloKyNu-6MN9KG3PEWZX_nLF9FFPdN0-MkXlUbCaL-L8fW6CeYKAm8aELzm8UM_EsPzjWbii_Z8bXd0x4-7hbJ534ghJTjkVh0D4u8b3BX0YCzGl3eye0j7UOgSUNQkfDwtOGILbVXSgUx4GGmTlUe4zvje3T2EH1EiC2oYccGsmC0vA0GynuPyxVr7lMFwCnGG_f-ruQHrox286SH9ydQ8g"/>
+<div class="absolute inset-0 bg-black bg-opacity-10 rounded-lg"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-2 text-white bg-secondary-600 px-3 py-1 rounded-full text-sm font-semibold">
+<span class="material-symbols-outlined text-base">recommend</span>
+<span>Crop Recommendation</span>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-gray-800">Find the Best Crops</h3>
+<p class="text-sm text-gray-500 mt-1 flex-grow">Discover suitable crops for your land.</p>
+<span class="mt-4 text-sm font-medium text-secondary-600 group-hover:text-secondary-700 flex items-center gap-1">
+                    Get Recommendations <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">arrow_forward</span>
+</span>
+</div>
+</a>
+</div>
+</div>
+</main>
+</div>
+
+<!-- Chat button -->
+<button id="chatButton" class="fixed bottom-8 right-8 z-50 flex items-center justify-center h-16 w-16 rounded-full bg-secondary-600 text-white shadow-lg hover:bg-secondary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary-500 transition-all duration-300 transform hover:scale-110">
+<span class="material-symbols-outlined text-3xl">chat</span>
+</button>
+
+<!-- Chat modal -->
+<div id="chatModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+  <div class="absolute inset-0 bg-black bg-opacity-50" id="modalBackdrop"></div>
+  <div class="chat-container relative w-full max-w-md h-5/6 rounded-lg overflow-hidden flex flex-col z-10">
+    <div class="chat-header p-4 flex justify-between items-center">
+      <h2 class="text-lg font-bold">AGRI-GURU AI ASSISTANT</h2>
+      <button id="closeChat" class="text-red-500 hover:text-red-400">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="chat-messages p-4 flex-grow overflow-y-auto" id="chatMessages">
+      <!-- Messages will be inserted here -->
+    </div>
+    <div class="p-4 border-t border-green-600">
+      <div class="flex mb-2 flex-wrap gap-2" id="suggestions">
+        <button class="suggestion-chip px-3 py-1 rounded-full text-sm" data-suggestion="CROP ADVICE">CROP ADVICE</button>
+        <button class="suggestion-chip px-3 py-1 rounded-full text-sm" data-suggestion="WEATHER">WEATHER</button>
+        <button class="suggestion-chip px-3 py-1 rounded-full text-sm" data-suggestion="SOIL HEALTH">SOIL HEALTH</button>
+        <button class="suggestion-chip px-3 py-1 rounded-full text-sm" data-suggestion="PEST CONTROL">PEST CONTROL</button>
+      </div>
+      <div class="flex items-center">
+        <button id="voiceButton" class="voice-btn px-3 py-2 rounded-l-lg">
+          <span class="material-symbols-outlined">mic</span>
+        </button>
+        <input type="text" id="chatInput" class="chat-input flex-grow px-4 py-2" placeholder="Type your message...">
+        <button id="sendMessage" class="chat-btn px-4 py-2 rounded-r-lg">SEND</button>
+      </div>
+      <div id="voiceStatus" class="voice-status hidden">Listening...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Chat functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const chatButton = document.getElementById('chatButton');
+  const chatModal = document.getElementById('chatModal');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const closeChat = document.getElementById('closeChat');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const sendMessage = document.getElementById('sendMessage');
+  const voiceButton = document.getElementById('voiceButton');
+  const voiceStatus = document.getElementById('voiceStatus');
+  const suggestions = document.getElementById('suggestions');
+  
+  // Speech recognition setup
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+  
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    
+    recognition.onstart = function() {
+      isListening = true;
+      voiceButton.classList.add('listening');
+      voiceStatus.classList.remove('hidden');
+    };
+    
+    recognition.onresult = function(event) {
+      const transcript = event.results[0][0].transcript;
+      chatInput.value = transcript;
+      voiceButton.classList.remove('listening');
+      voiceStatus.classList.add('hidden');
+      sendUserMessage();
+    };
+    
+    recognition.onerror = function(event) {
+      console.error('Speech recognition error', event.error);
+      voiceButton.classList.remove('listening');
+      voiceStatus.classList.add('hidden');
+      isListening = false;
+      addMessage("VOICE INPUT ERROR: " + event.error, 'system');
+    };
+    
+    recognition.onend = function() {
+      voiceButton.classList.remove('listening');
+      voiceStatus.classList.add('hidden');
+      isListening = false;
+    };
+  } else {
+    voiceButton.disabled = true;
+    voiceButton.title = "Speech recognition not supported in this browser";
+    addMessage("VOICE INPUT: NOT SUPPORTED IN THIS BROWSER", 'system');
+  }
+  
+  // Voice button click handler
+  voiceButton.addEventListener('click', function() {
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
+    
+    if (recognition) {
+      try {
+        recognition.start();
+      } catch (error) {
+        console.error('Speech recognition start failed', error);
+        addMessage("VOICE INPUT: MICROPHONE ACCESS DENIED", 'system');
+      }
+    }
+  });
+  
+  // Open chat modal
+  chatButton.addEventListener('click', function() {
+    chatModal.classList.remove('hidden');
+    // Add welcome message if chat is empty
+    if (chatMessages.children.length === 0) {
+      addMessage("SYSTEM INITIALIZED. AGRI-GURU AI ONLINE. HOW CAN I ASSIST YOU?", 'bot');
+    }
+  });
+  
+  // Close chat modal
+  closeChat.addEventListener('click', function() {
+    chatModal.classList.add('hidden');
+  });
+  
+  modalBackdrop.addEventListener('click', function() {
+    chatModal.classList.add('hidden');
+  });
+  
+  // Send message on button click
+  sendMessage.addEventListener('click', function() {
+    sendUserMessage();
+  });
+  
+  // Send message on Enter key
+  chatInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      sendUserMessage();
+    }
+  });
+  
+  // Suggestion buttons
+  suggestions.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', function() {
+      chatInput.value = this.getAttribute('data-suggestion');
+      sendUserMessage();
+    });
+  });
+  
+  // Function to send user message
+  function sendUserMessage() {
+    const message = chatInput.value.trim();
+    if (message) {
+      addMessage(message, 'user');
+      chatInput.value = '';
+      // Simulate bot response after a short delay
+      setTimeout(() => {
+        respondToMessage(message);
+      }, 1000);
+    }
+  }
+  
+  // Function to add message to chat
+  function addMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('mb-3');
+    
+    const prefix = document.createElement('span');
+    prefix.classList.add('font-bold');
+    
+    if (sender === 'user') {
+      prefix.textContent = 'USER: ';
+      prefix.classList.add('user-message');
+      messageDiv.appendChild(prefix);
+      const messageText = document.createTextNode(text);
+      messageDiv.appendChild(messageText);
+    } else if (sender === 'system') {
+      prefix.textContent = 'SYSTEM: ';
+      prefix.classList.add('system-message');
+      messageDiv.appendChild(prefix);
+      const messageText = document.createTextNode(text);
+      messageDiv.appendChild(messageText);
+    } else {
+      prefix.textContent = 'AGRI-GURU: ';
+      prefix.classList.add('bot-message');
+      messageDiv.appendChild(prefix);
+      const messageText = document.createTextNode(text);
+      messageDiv.appendChild(messageText);
+    }
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  
+  // Function to generate bot response
+  function respondToMessage(message) {
+    // Show typing indicator
+    const typingIndicator = document.createElement('div');
+    typingIndicator.classList.add('typing-indicator', 'mb-3');
+    typingIndicator.textContent = 'AGRI-GURU IS PROCESSING...';
+    chatMessages.appendChild(typingIndicator);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+    // Remove typing indicator and add response after delay
+    setTimeout(() => {
+      chatMessages.removeChild(typingIndicator);
+      const response = generateResponse(message.toLowerCase());
+      addMessage(response, 'bot');
+      
+      // Use text-to-speech if available
+      if ('speechSynthesis' in window) {
+        const speech = new SpeechSynthesisUtterance(response);
+        speech.rate = 0.9;
+        speech.pitch = 1;
+        window.speechSynthesis.speak(speech);
+      }
+    }, 1500);
+  }
+  
+  // Function to generate response based on user input
+  function generateResponse(message) {
+    // Name extraction
+    const nameMatch = message.match(/my name is (\w+)/);
+    if (nameMatch && !window.userName) {
+      window.userName = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+      return `HELLO ${window.userName}! HOW ARE YOU? WOULD YOU LIKE TO ACCESS YOUR FARM SYSTEMS?`;
+    }
+    
+    // Greetings
+    if (/(hello|hi|hey|hlo)/.test(message)) {
+      if (window.userName) {
+        return `HELLO ${window.userName}! HOW ARE YOU? WOULD YOU LIKE TO ACCESS YOUR FARM SYSTEMS?`;
+      } else {
+        return "HELLO! I'M AGRI-GURU AI. WHAT'S YOUR IDENTITY?";
+      }
+    }
+    
+    // Response to "how are you"
+    if (/(how are you|how do you do)/.test(message)) {
+      return "SYSTEM STATUS: OPTIMAL. READY TO ASSIST WITH AGRICULTURAL OPERATIONS.";
+    }
+    
+    // Response to "yes" after name introduction
+    if (/yes/.test(message) && window.userName && /(farm|access|system)/.test(message)) {
+      return `AFFIRMATIVE ${window.userName}! ACCESSING FARM SYSTEMS. HOW CAN I ASSIST? YOU CAN REQUEST WEATHER DATA, CROP ANALYSIS, OR PEST REPORTS.`;
+    }
+    
+    // Weather inquiries
+    if (/(weather|rain|temperature|forecast)/.test(message)) {
+      return "ACCESSING WEATHER SYSTEMS...\nCURRENT CONDITIONS: TEMPERATURE 25°C, HUMIDITY 65%\nFORECAST: 30% PROBABILITY OF PRECIPITATION IN NEXT 24 HOURS\nRECOMMENDATION: CONDITIONS OPTIMAL FOR MOST CROPS. IRRIGATION MAY NOT BE NECESSARY.";
+    }
+    
+    // Farm status inquiries
+    if (/(how is my farm|farm status|farm condition|check my farm)/.test(message)) {
+      return "ACCESSING FARM STATUS...\nSYSTEMS NOMINAL. FOR DETAILED ANALYSIS, PLEASE SPECIFY:\n\n• CROP TYPES AND GROWTH STAGES\n• RECENT WEATHER PATTERNS\n• SOIL MOISTURE LEVELS\n• ANY ANOMALIES DETECTED\n\nEXAMPLE: 'TOMATOES SHOWING YELLOW LEAVES'";
+    }
+    
+    // Crop advice
+    if (/(crop|plant|grow|harvest)/.test(message)) {
+      return "CROP DATABASE ACCESSED. OPTIMAL SELECTIONS DEPEND ON:\n\n• SOIL TYPE AND PH LEVELS\n• LOCAL CLIMATE CONDITIONS\n• WATER AVAILABILITY\n• MARKET DEMAND\n\nCURRENT RECOMMENDATION: TOMATOES, CUCUMBERS, LEAFY GREENS. SPECIFY CROP FOR DETAILED ANALYSIS.";
+    }
+    
+    // Pest or disease issues
+    if (/(pest|disease|insect|bug)/.test(message)) {
+      return "PEST MANAGEMENT PROTOCOLS INITIATED. STANDARD PROCEDURES:\n\n• REGULAR MONITORING AND EARLY DETECTION\n• BIOLOGICAL CONTROLS (NATURAL PREDATORS)\n• ORGANIC TREATMENTS PRIMARY\n• CHEMICAL INTERVENTION ONLY IF NECESSARY\n\nDESCRIBE SPECIFIC ISSUE FOR TARGETED RESPONSE: E.G., 'HOLES IN LEAVES' OR 'WHITE POWDER ON CROPS'";
+    }
+    
+    // Soil questions
+    if (/(soil|fertilizer|compost|nutrient)/.test(message)) {
+      return "SOIL ANALYSIS MODULE ENGAGED. KEY PARAMETERS:\n\n• REGULAR SOIL TESTING (RECOMMENDED: EVERY SEASON)\n• MAINTAIN PH 6.0-7.0 FOR MOST CROPS\n• ORGANIC MATTER ENRICHMENT VIA COMPOST\n• TARGETED NUTRIENT SUPPLEMENTATION\n\nHAVE YOU CONDUCTED RECENT SOIL TESTING? I CAN INTERPRET RESULTS.";
+    }
+    
+    // Irrigation questions
+    if (/(water|irrigation|rainfall|drought)/.test(message)) {
+      return "WATER MANAGEMENT SYSTEMS ONLINE. RECOMMENDATIONS:\n\n• IRRIGATE DURING EARLY MORNING HOURS\n• IMPLEMENT DRIP SYSTEMS FOR EFFICIENCY\n• MONITOR SOIL MOISTURE REGULARLY\n• RAINWATER HARVESTING RECOMMENDED\n\nCURRENT IRRIGATION PROTOCOL? I CAN OPTIMIZE YOUR SYSTEM.";
+    }
+    
+    // Default response
+    return "COMMAND RECOGNIZED. HOW CAN I ASSIST WITH YOUR AGRICULTURAL OPERATIONS?\n\nAVAILABLE MODULES:\n• CROP SELECTION AND ROTATION PLANNING\n• SOIL HEALTH AND FERTILIZATION STRATEGIES\n• PEST AND DISEASE IDENTIFICATION\n• IRRIGATION OPTIMIZATION\n• WEATHER ANALYSIS AND SEASONAL PLANNING\n• HARVESTING AND POST-HARVEST PROTOCOLS\n\nSPECIFY YOUR REQUIREMENTS OR USE VOICE INPUT.";
+  }
+});
+</script>
+</body>
+</html>

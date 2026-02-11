@@ -1,0 +1,181 @@
+<html><head>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900&amp;family=Public+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<meta charset="utf-8"/>
+<title>Stitch Design</title>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+.material-symbols-outlined {
+  font-size: 36px; /* makes it bigger */
+  color: #16A34A;   /* changes color */
+}
+</style>
+
+</head>
+<body class="bg-gray-50">
+<div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden" style='font-family: "Public Sans", "Noto Sans", sans-serif;'>
+<div class="layout-container flex h-full grow flex-col">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-gray-200 px-10 py-3 bg-white">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-green-700">
+<span class="material-symbols-outlined text-4xl text-primary-600">grass</span>
+<h2 class="text-gray-900 text-xl font-bold tracking-tight">AgriGuru</h2>
+</div>
+<div class="flex items-center gap-6 text-sm font-medium text-gray-600">
+<nav class="flex items-center gap-6">
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('prices') }}">Market Prices</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('weather') }}">Weather</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('croprecommendation') }}">Crop Recommendation</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('home') }}">Disease Detection</a>
+</nav>
+</div>
+</div>
+<div class="flex flex-1 justify-end items-center gap-4">
+<div class="flex items-center gap-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+<a href="{{ url_for('profile') }}">
+  <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 cursor-pointer"
+       style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDva2HSBUhw0Y78sjS_yJvEcFow5_6V2PazU5K6nRksOxN3ume-dI-e_xfkfwhhPE61fMS7cdwzzSixC-udG3Rh4Nc76kjRzt1JtQYlQcPT5DO2X4aXyQKY_w6cXDIoXai_lQjEL7O1bgAm78I7RuSRPQ6nCO6ueBRcoRZzm732ms94oZ4ckHJmrkdQwUHOXtTy2YeuSmg5DAtl78DlLaB0rTuZugfuRAqrfimr7xsYlLqatpOmGAmYVDQjE7rLv2yvLOfyGkt5dSw");'>
+  </div>
+</a>
+</header>
+
+<main class="flex-1 px-10 py-8">
+<div class="max-w-5xl mx-auto">
+<h1 class="text-gray-900 text-4xl font-bold tracking-tight mb-6">Weather Forecast</h1>
+
+<!-- Search -->
+<div class="flex justify-end w-full mb-8">
+  <div class="flex items-center gap-2 w-full max-w-md">
+    <div class="relative flex-1">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+        location_on
+      </span>
+      <input id="locationInput" 
+             class="form-input w-full rounded-md border-gray-300 bg-white h-12 pl-10 text-base" 
+             placeholder="Search for a location..." />
+    </div>
+    <button onclick="getWeather()" 
+            class="px-5 py-2 h-12 bg-green-600 text-white rounded-md">
+      Search
+    </button>
+  </div>
+</div>
+
+<!-- Current Weather -->
+<section class="mb-12">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="currentWeather">
+  <p class="text-gray-600">Search for a location to see weather...</p>
+</div>
+</section>
+
+<!-- Forecast -->
+<section>
+<h2 class="text-gray-800 text-2xl font-bold mb-4">Forecast</h2>
+<div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+<table class="w-full text-sm text-left text-gray-500">
+<thead class="text-xs text-gray-700 uppercase bg-gray-50">
+<tr>
+<th class="px-6 py-3">Day</th>
+<th class="px-6 py-3">Condition</th>
+<th class="px-6 py-3">High</th>
+<th class="px-6 py-3">Low</th>
+<th class="px-6 py-3">Precipitation</th>
+</tr>
+</thead>
+<tbody id="forecastTable"></tbody>
+</table>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+
+<script>
+const API_KEY = "654406d7f3d240ebb6d111805252005";
+
+// Map condition text to Material Symbol icons
+function getWeatherIcon(condition) {
+  const c = condition.toLowerCase();
+  if (c.includes("rain")) return "rainy";
+  if (c.includes("cloud")) return "cloud";
+  if (c.includes("thunder")) return "thunderstorm";
+  if (c.includes("snow")) return "ac_unit";
+  if (c.includes("fog") || c.includes("mist") || c.includes("haze")) return "foggy";
+  if (c.includes("clear") || c.includes("sunny")) return "wb_sunny";
+  return "partly_cloudy_day"; // default
+}
+
+async function getWeather() {
+  const location = document.getElementById("locationInput").value || "Delhi";
+  const url = `https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${location}&days=3&aqi=no&alerts=yes`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Error fetching weather data");
+    const data = await res.json();
+
+    // Current weather
+    document.getElementById("currentWeather").innerHTML = `
+      <div class="flex items-center gap-4 rounded-lg p-6 bg-white border border-gray-200">
+        <span class="material-symbols-outlined text-4xl text-green-600">thermostat</span>
+        <div>
+          <p class="text-gray-600 text-sm">Temperature</p>
+          <p class="text-gray-900 text-2xl font-bold">${data.current.temp_c}°C</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 rounded-lg p-6 bg-white border border-gray-200">
+        <span class="material-symbols-outlined text-4xl text-green-600">humidity_percentage</span>
+        <div>
+          <p class="text-gray-600 text-sm">Humidity</p>
+          <p class="text-gray-900 text-2xl font-bold">${data.current.humidity}%</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 rounded-lg p-6 bg-white border border-gray-200">
+        <span class="material-symbols-outlined text-4xl text-green-600">air</span>
+        <div>
+          <p class="text-gray-600 text-sm">Wind Speed</p>
+          <p class="text-gray-900 text-2xl font-bold">${data.current.wind_kph} km/h</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 rounded-lg p-6 bg-white border border-gray-200">
+        <span class="material-symbols-outlined text-4xl text-green-600">grain</span>
+        <div>
+          <p class="text-gray-600 text-sm">Precipitation</p>
+          <p class="text-gray-900 text-2xl font-bold">${data.current.precip_mm} mm</p>
+        </div>
+      </div>
+    `;
+
+    // Forecast
+    const forecastHtml = data.forecast.forecastday.map(day => `
+      <tr class="bg-white border-b">
+        <th class="px-6 py-4 font-medium text-gray-900">
+          ${new Date(day.date).toLocaleDateString("en-US", { weekday: "long" })}
+        </th>
+        <td class="px-6 py-4 flex items-center gap-2">
+          <span class="material-symbols-outlined">${getWeatherIcon(day.day.condition.text)}</span>
+          ${day.day.condition.text}
+        </td>
+        <td class="px-6 py-4">${day.day.maxtemp_c}°C</td>
+        <td class="px-6 py-4">${day.day.mintemp_c}°C</td>
+        <td class="px-6 py-4">${day.day.daily_chance_of_rain}%</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("forecastTable").innerHTML = forecastHtml;
+
+  } catch (err) {
+    alert(err.message);
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriGuru - Market Prices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #11d411;
+            --secondary-color: #f0f4f0;
+            --text-primary: #111811;
+            --text-secondary: #618961;
+        }
+        
+        .material-symbols-outlined {
+            font-size: 36px;
+            color: #16A34A;
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes priceChange {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(255, 193, 7, 0.3); }
+            100% { background-color: transparent; }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+        
+        /* Animation classes */
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .animate-slide-in {
+            animation: slideInRight 0.6s ease-out forwards;
+        }
+        
+        .price-change {
+            animation: priceChange 1.5s ease;
+        }
+        
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+        
+        /* Chart animation */
+        .chart-bar {
+            transform-origin: bottom;
+            animation: growBar 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            opacity: 0;
+        }
+        
+        @keyframes growBar {
+            from { transform: scaleY(0); opacity: 0; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+        
+        /* Staggered animation for list items */
+        .price-item {
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        /* Table row hover effect */
+        .price-row {
+            transition: all 0.3s ease;
+        }
+        
+        .price-row:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background-color: #f9fafb !important;
+        }
+        
+        /* Trending up/down arrows */
+        .trending-up {
+            color: #10b981;
+        }
+        
+        .trending-down {
+            color: #ef4444;
+        }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c5c5c5;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Toggle switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10b981;
+        }
+        
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10b981;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+  <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-gray-200 px-10 py-3 bg-white">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-green-700">
+<span class="material-symbols-outlined text-4xl text-primary-600">grass</span>
+<h2 class="text-gray-900 text-xl font-bold tracking-tight">AgriGuru</h2>
+</div>
+<div class="flex items-center gap-6 text-sm font-medium text-gray-600">
+<nav class="flex items-center gap-6">
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('prices') }}">Market Prices</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('weather') }}">Weather</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('croprecommendation') }}">Crop Recommendation</a>
+<a class="text-black text-base font-medium leading-normal hover:text-green-600 transition-colors" href="{{ url_for('home') }}">Disease Detection</a>
+</nav>
+</div>
+</div>
+<div class="flex flex-1 justify-end items-center gap-4">
+<div class="flex items-center gap-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+<a href="{{ url_for('profile') }}">
+  <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 cursor-pointer"
+       style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDva2HSBUhw0Y78sjS_yJvEcFow5_6V2PazU5K6nRksOxN3ume-dI-e_xfkfwhhPE61fMS7cdwzzSixC-udG3Rh4Nc76kjRzt1JtQYlQcPT5DO2X4aXyQKY_w6cXDIoXai_lQjEL7O1bgAm78I7RuSRPQ6nCO6ueBRcoRZzm732ms94oZ4ckHJmrkdQwUHOXtTy2YeuSmg5DAtl78DlLaB0rTuZugfuRAqrfimr7xsYlLqatpOmGAmYVDQjE7rLv2yvLOfyGkt5dSw");'>
+  </div>
+</a>
+</header>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="text-center mb-10 animate-fade-in">
+            <h1 class="text-4xl font-bold text-gray-900 sm:text-5xl">Agricultural Market Prices</h1>
+            <p class="mt-4 text-lg text-gray-600">Real-time commodity prices and trends across major Indian markets</p>
+            <div class="mt-4 flex justify-center items-center space-x-4">
+                <span class="text-sm text-gray-500">Live updates</span>
+                <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                    <input type="checkbox" name="toggle" id="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked />
+                    <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                </div>
+                <span class="text-sm text-green-600 animate-pulse">
+                    <i class="fas fa-circle text-xs mr-1"></i> Live
+                </span>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mb-8 animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Commodity Type</label>
+                    <select class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                        <option>All Commodities</option>
+                        <option>Cereals</option>
+                        <option>Vegetables</option>
+                        <option>Fruits</option>
+                        <option>Pulses</option>
+                        <option>Spices</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+                    <select class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                        <option>All India</option>
+                        <option>Punjab</option>
+                        <option>Maharashtra</option>
+                        <option>Uttar Pradesh</option>
+                        <option>Karnataka</option>
+                        <option>Tamil Nadu</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Market</label>
+                    <select class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                        <option>All Markets</option>
+                        <option>Delhi Mandi</option>
+                        <option>Mumbai APMC</option>
+                        <option>Bangalore Market</option>
+                        <option>Chennai Koyambedu</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                    <select class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+                        <option>Today</option>
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                        <option>Last 6 Months</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 animate-fade-in" style="animation-delay: 0.3s;">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">Wheat</h3>
+                    <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                        <i class="fas fa-wheat text-green-600"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-3xl font-bold text-gray-900">₹2,250<span class="text-lg font-normal text-gray-600">/quintal</span></p>
+                    <div class="flex items-center mt-2">
+                        <span class="text-green-600 trending-up">
+                            <i class="fas fa-arrow-up"></i> 2.3%
+                        </span>
+                        <span class="text-gray-500 text-sm ml-2">from yesterday</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 animate-fade-in" style="animation-delay: 0.4s;">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">Rice</h3>
+                    <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                        <i class="fas fa-rice text-amber-600"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-3xl font-bold text-gray-900">₹3,150<span class="text-lg font-normal text-gray-600">/quintal</span></p>
+                    <div class="flex items-center mt-2">
+                        <span class="text-red-600 trending-down">
+                            <i class="fas fa-arrow-down"></i> 1.2%
+                        </span>
+                        <span class="text-gray-500 text-sm ml-2">from yesterday</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 animate-fade-in" style="animation-delay: 0.5s;">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">Tomato</h3>
+                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                        <i class="fas fa-tomato text-red-600"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-3xl font-bold text-gray-900">₹1,800<span class="text-lg font-normal text-gray-600">/quintal</span></p>
+                    <div class="flex items-center mt-2">
+                        <span class="text-green-600 trending-up">
+                            <i class="fas fa-arrow-up"></i> 5.7%
+                        </span>
+                        <span class="text-gray-500 text-sm ml-2">from yesterday</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 animate-fade-in" style="animation-delay: 0.6s;">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-800">Potato</h3>
+                    <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                        <i class="fas fa-potato text-purple-600"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-3xl font-bold text-gray-900">₹1,200<span class="text-lg font-normal text-gray-600">/quintal</span></p>
+                    <div class="flex items-center mt-2">
+                        <span class="text-red-600 trending-down">
+                            <i class="fas fa-arrow-down"></i> 0.8%
+                        </span>
+                        <span class="text-gray-500 text-sm ml-2">from yesterday</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Price Table -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden animate-fade-in" style="animation-delay: 0.7s;">
+                    <div class="px-6 py-5 border-b border-gray-200">
+                        <h2 class="text-xl font-semibold text-gray-800">Current Market Prices</h2>
+                        <p class="text-sm text-gray-500 mt-1">Updated 10 minutes ago</p>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Commodity</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Market</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Change</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="price-row price-item" style="animation-delay: 0.1s;">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-wheat text-green-600"></i>
+                                            </div>
+                                            <div class="text-sm font-medium text-gray-900">Wheat</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Delhi Mandi</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">₹2,250/q</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>2.3%
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="h-2 w-16 bg-gray-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-green-600 rounded-full" style="width: 70%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="price-row price-item" style="animation-delay: 0.2s;">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-rice text-amber-600"></i>
+                                            </div>
+                                            <div class="text-sm font-medium text-gray-900">Rice</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Mumbai APMC</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">₹3,150/q</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">
+                                        <i class="fas fa-arrow-down mr-1"></i>1.2%
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="h-2 w-16 bg-gray-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-red-600 rounded-full" style="width: 30%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="price-row price-item" style="animation-delay: 0.3s;">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-tomato text-red-600"></i>
+                                            </div>
+                                            <div class="text-sm font-medium text-gray-900">Tomato</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Bangalore Market</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">₹1,800/q</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>5.7%
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="h-2 w-16 bg-gray-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-green-600 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="price-row price-item" style="animation-delay: 0.4s;">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-potato text-purple-600"></i>
+                                            </div>
+                                            <div class="text-sm font-medium text-gray-900">Potato</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Chennai Koyambedu</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">₹1,200/q</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">
+                                        <i class="fas fa-arrow-down mr-1"></i>0.8%
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="h-2 w-16 bg-gray-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-red-600 rounded-full" style="width: 20%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="price-row price-item" style="animation-delay: 0.5s;">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                                <i class="fas fa-seedling text-blue-600"></i>
+                                            </div>
+                                            <div class="text-sm font-medium text-gray-900">Onion</div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Delhi Mandi</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">₹2,800/q</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600">
+                                        <i class="fas fa-arrow-up mr-1"></i>3.5%
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="h-2 w-16 bg-gray-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-green-600 rounded-full" style="width: 65%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Trends Chart -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden animate-fade-in" style="animation-delay: 0.8s;">
+                    <div class="px-6 py-5 border-b border-gray-200">
+                        <h2 class="text-xl font-semibold text-gray-800">Price Trends</h2>
+                        <p class="text-sm text-gray-500 mt-1">Last 7 days performance</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="h-64 flex items-end justify-between">
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 60%; animation-delay: 0.1s;"></div>
+                                <span class="text-xs text-gray-500">Mon</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 75%; animation-delay: 0.2s;"></div>
+                                <span class="text-xs text-gray-500">Tue</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 85%; animation-delay: 0.3s;"></div>
+                                <span class="text-xs text-gray-500">Wed</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 70%; animation-delay: 0.4s;"></div>
+                                <span class="text-xs text-gray-500">Thu</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 90%; animation-delay: 0.5s;"></div>
+                                <span class="text-xs text-gray-500">Fri</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 95%; animation-delay: 0.6s;"></div>
+                                <span class="text-xs text-gray-500">Sat</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="chart-bar w-8 bg-green-400 mb-1" style="height: 100%; animation-delay: 0.7s;"></div>
+                                <span class="text-xs text-gray-500">Sun</span>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-900">Wheat Price Trend</span>
+                                <span class="text-sm text-green-600">
+                                    <i class="fas fa-arrow-up mr-1"></i>12.4% this week
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500">Prices have shown consistent growth over the past week due to increased demand.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market News -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 mt-6 overflow-hidden animate-fade-in" style="animation-delay: 0.9s;">
+                    <div class="px-6 py-5 border-b border-gray-200">
+                        <h2 class="text-xl font-semibold text-gray-800">Market Updates</h2>
+                        <p class="text-sm text-gray-500 mt-1">Latest news affecting prices</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4 pb-4 border-b border-gray-100">
+                            <h3 class="text-sm font-semibold text-gray-900">Government announces new export policy</h3>
+                            <p class="text-xs text-gray-500 mt-1">New regulations expected to stabilize wheat prices in coming weeks.</p>
+                            <span class="text-xs text-green-600 mt-2 inline-block">2 hours ago</span>
+                        </div>
+                        <div class="mb-4 pb-4 border-b border-gray-100">
+                            <h3 class="text-sm font-semibold text-gray-900">Good monsoon forecast for northern states</h3>
+                            <p class="text-xs text-gray-500 mt-1">Expected to boost crop yields and potentially lower prices by next season.</p>
+                            <span class="text-xs text-green-600 mt-2 inline-block">5 hours ago</span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-gray-900">Transportation strike resolved</h3>
+                            <p class="text-xs text-gray-500 mt-1">Supply chains returning to normal, prices expected to stabilize.</p>
+                            <span class="text-xs text-green-600 mt-2 inline-block">Yesterday</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regional Prices -->
+        <div class="mt-8 animate-fade-in" style="animation-delay: 1s;">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Regional Price Variations</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">North India</h3>
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-blue-600"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Wheat</span>
+                            <span class="font-semibold">₹2,250/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Rice</span>
+                            <span class="font-semibold">₹3,100/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tomato</span>
+                            <span class="font-semibold">₹1,750/q</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">South India</h3>
+                        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-green-600"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Wheat</span>
+                            <span class="font-semibold">₹2,350/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Rice</span>
+                            <span class="font-semibold">₹3,000/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tomato</span>
+                            <span class="font-semibold">₹1,900/q</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">East India</h3>
+                        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-amber-600"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Wheat</span>
+                            <span class="font-semibold">₹2,200/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Rice</span>
+                            <span class="font-semibold">₹2,950/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tomato</span>
+                            <span class="font-semibold">₹1,650/q</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">West India</h3>
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-red-600"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Wheat</span>
+                            <span class="font-semibold">₹2,300/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Rice</span>
+                            <span class="font-semibold">₹3,200/q</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tomato</span>
+                            <span class="font-semibold">₹2,000/q</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate live price updates
+        function updatePrices() {
+            const liveToggle = document.getElementById('toggle');
+            if (!liveToggle.checked) return;
+            
+            // Randomly update some prices
+            const prices = document.querySelectorAll('td:nth-child(3)');
+            const changes = document.querySelectorAll('td:nth-child(4)');
+            const trends = document.querySelectorAll('td:nth-child(5) .h-full');
+            
+            // Update random price
+            const randomIndex = Math.floor(Math.random() * prices.length);
+            const priceElement = prices[randomIndex];
+            const changeElement = changes[randomIndex];
+            const trendElement = trends[randomIndex];
+            
+            const currentPrice = parseInt(priceElement.textContent.replace(/[^\d]/g, ''));
+            const change = Math.random() > 0.5 ? 1 : -1;
+            const changePercent = (Math.random() * 3).toFixed(1);
+            const newPrice = change === 1 ? 
+                Math.floor(currentPrice * (1 + changePercent/100)) :
+                Math.floor(currentPrice * (1 - changePercent/100));
+            
+            // Apply animation
+            priceElement.classList.add('price-change');
+            setTimeout(() => {
+                priceElement.classList.remove('price-change');
+            }, 1500);
+            
+            // Update values
+            priceElement.textContent = `₹${newPrice.toLocaleString()}/q`;
+            
+            if (change === 1) {
+                changeElement.innerHTML = `<i class="fas fa-arrow-up mr-1"></i>${changePercent}%`;
+                changeElement.className = 'px-6 py-4 whitespace-nowrap text-sm text-green-600';
+                trendElement.style.width = `${30 + parseInt(changePercent) * 15}%`;
+                trendElement.classList.remove('bg-red-600');
+                trendElement.classList.add('bg-green-600');
+            } else {
+                changeElement.innerHTML =`<i class="fas fa-arrow-down mr-1"></i>${changePercent}%`;
+                changeElement.className = 'px-6 py-4 whitespace-nowrap text-sm text-red-600';
+                trendElement.style.width = `${30 - parseInt(changePercent) * 10}%`;
+                trendElement.classList.remove('bg-green-600');
+                trendElement.classList.add('bg-red-600');
+            }
+        }
+        
+        // Update prices every 15 seconds if live updates are enabled
+        setInterval(updatePrices, 15000);
+        
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate price items with delay
+            const priceItems = document.querySelectorAll('.price-item');
+            priceItems.forEach((item, index) => {
+                item.style.animationDelay = `${0.1 * index}s`;
+            });
+            
+            // Animate chart bars with delay
+            const chartBars = document.querySelectorAll('.chart-bar');
+            chartBars.forEach((bar, index) => {
+                bar.style.animationDelay = `${0.1 * index}s`;
+            });
+        });
+    </script>
+</body>
+</html>

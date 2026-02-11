@@ -1,0 +1,433 @@
+/* chatbot.css */
+:root {
+  --primary-color: #22c55e;
+  --primary-dark: #16a34a;
+  --secondary-color: #f59e0b;
+  --secondary-dark: #d97706;
+  --light-green: #dcfce7;
+  --light-yellow: #fef3c7;
+  --light-blue: #e0f2fe;
+  --text-color: #334155;
+  --light-gray: #f8fafc;
+  --border-color: #e2e8f0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-color);
+}
+
+.agri-chatbot-container {
+  position: fixed;
+  bottom: 100px;
+  right: 30px;
+  width: 350px;
+  height: 450px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  overflow: hidden;
+  transform: translateY(20px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid var(--border-color);
+}
+
+.agri-chatbot-container.active {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.agri-chatbot-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+
+.agri-chatbot-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--secondary-color), var(--primary-color), var(--secondary-color));
+  background-size: 200% 100%;
+  animation: gradientShift 3s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.agri-chatbot-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.agri-chatbot-title p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.agri-chatbot-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.agri-chatbot-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.agri-chatbot-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: var(--light-gray);
+}
+
+.agri-chatbot-message {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.agri-chatbot-message.user {
+  flex-direction: row-reverse;
+}
+
+.agri-chatbot-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--light-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary-dark);
+}
+
+.agri-chatbot-message.user .agri-chatbot-avatar {
+  background: var(--light-blue);
+  color: #0ea5e9;
+}
+
+.agri-chatbot-text {
+  max-width: 70%;
+  padding: 10px 15px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.agri-chatbot-message.bot .agri-chatbot-text {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-top-left-radius: 4px;
+  color: var(--text-color);
+}
+
+.agri-chatbot-message.user .agri-chatbot-text {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  border-top-right-radius: 4px;
+}
+
+.agri-chatbot-input-container {
+  display: flex;
+  padding: 15px;
+  border-top: 1px solid var(--border-color);
+  gap: 10px;
+  background: white;
+}
+
+.agri-chatbot-input {
+  flex: 1;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 10px 15px;
+  font-size: 14px;
+  outline: none;
+  font-family: 'Poppins', sans-serif;
+  transition: border-color 0.2s;
+}
+
+.agri-chatbot-input:focus {
+  border-color: var(--primary-color);
+}
+
+.agri-chatbot-voice {
+  background: white;
+  color: var(--primary-color);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.agri-chatbot-voice:hover, .agri-chatbot-voice.listening {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+  transform: scale(1.05);
+}
+
+.agri-chatbot-send {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 5px rgba(34, 197, 94, 0.3);
+}
+
+.agri-chatbot-send:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(34, 197, 94, 0.4);
+}
+
+.agri-chatbot-toggle {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  border: none;
+  box-shadow: 0 6px 15px rgba(34, 197, 94, 0.3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.agri-chatbot-toggle:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+}
+
+/* Voice status indicator */
+.agri-voice-status {
+  position: fixed;
+  bottom: 160px;
+  right: 50px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1001;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.agri-voice-status.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.agri-voice-pulse {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  animation: pulse 1.5s infinite;
+  margin-bottom: 5px;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+  }
+  100% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.agri-voice-status p {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+/* Typing indicator */
+.agri-typing-indicator .agri-chatbot-text {
+  background: white;
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+}
+
+.agri-typing-dots {
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+
+.agri-typing-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  display: inline-block;
+  margin: 0 2px;
+  animation: agri-typing 1.4s infinite ease-in-out both;
+}
+
+.agri-typing-dots span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.agri-typing-dots span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes agri-typing {
+  0%, 80%, 100% { 
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% { 
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Suggestion chips */
+.agri-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.agri-suggestion-chip {
+  background: var(--light-green);
+  color: var(--primary-dark);
+  border: none;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.agri-suggestion-chip:hover {
+  background: #bbf7d0;
+}
+
+/* Voice command hint */
+.agri-voice-hint {
+  background: var(--light-yellow);
+  border-left: 3px solid var(--secondary-color);
+  padding: 8px 12px;
+  margin: 10px 0;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* Special message formatting */
+.agri-chatbot-text strong {
+  color: var(--primary-dark);
+}
+
+.agri-chatbot-text ul, .agri-chatbot-text ol {
+  padding-left: 15px;
+  margin: 5px 0;
+}
+
+.agri-chatbot-text li {
+  margin-bottom: 3px;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .agri-chatbot-container {
+    width: 90%;
+    right: 5%;
+    bottom: 80px;
+    height: 60vh;
+  }
+  
+  .agri-chatbot-toggle {
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+  }
+  
+  .agri-voice-status {
+    bottom: 140px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+  }
+  
+  .agri-voice-pulse {
+    width: 30px;
+    height: 30px;
+  }
+}
